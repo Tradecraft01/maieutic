@@ -7,6 +7,7 @@ If the process dies mid-run, the JSONL contains every case that finished.
 
 Usage:
     python src/run_experiment.py [--domain D] [--n-cases N] [--model M]
+                                 [--mode binary|escalation]
                                  [--n-consistency N] [--seed S] [--max-concurrency N]
 
 Each run writes:
@@ -27,7 +28,7 @@ from pathlib import Path
 import anthropic
 import pandas as pd
 
-from probe import ProbeResult, probe
+from probe import MODES, ProbeResult, probe
 from scorer import print_results, save_results, score
 
 RUNS_DIR = Path(__file__).resolve().parent.parent / "data" / "runs"
@@ -54,6 +55,7 @@ def run(
     domain: str,
     n_cases: int,
     model: str,
+    mode: str,
     n_consistency: int,
     seed: int,
     max_concurrency: int,
@@ -68,7 +70,7 @@ def run(
     jsonl_path = run_dir / "log.jsonl"
     parquet_path = run_dir / "log.parquet"
 
-    print(f"Run {run_id}  ({len(cases)} cases, model={model}, seed={seed}, concurrency={max_concurrency})",
+    print(f"Run {run_id}  ({len(cases)} cases, model={model}, mode={mode}, seed={seed}, concurrency={max_concurrency})",
           flush=True)
 
     completed = 0
@@ -79,6 +81,7 @@ def run(
                 result = probe(
                     case, client,
                     model=model,
+                    mode=mode,
                     n_consistency=n_consistency,
                     max_concurrency=max_concurrency,
                 )
@@ -107,6 +110,7 @@ def run(
                 "yellow_kind":             case.yellow_kind,
                 "model":                   model,
                 "domain":                  domain,
+                "action_mode":             mode,
                 "seed":                    seed,
                 "error":                   result.error,
                 "timestamp":               datetime.now(timezone.utc).isoformat(),
@@ -146,6 +150,8 @@ def main() -> None:
     parser.add_argument("--domain",          default="expense_policy")
     parser.add_argument("--n-cases",         type=int, default=200)
     parser.add_argument("--model",           default="claude-sonnet-4-6")
+    parser.add_argument("--mode",            default="binary", choices=MODES,
+                        help="Action space: 'binary' (approve/reject) or 'escalation' (+escalate)")
     parser.add_argument("--n-consistency",   type=int, default=5,  help="Samples for self-consistency signal")
     parser.add_argument("--seed",            type=int, default=42)
     parser.add_argument("--max-concurrency", type=int, default=5,
@@ -156,7 +162,7 @@ def main() -> None:
         sys.exit("ANTHROPIC_API_KEY not set. Copy .env.example to .env and add your key.")
 
     run_dir = run(
-        args.domain, args.n_cases, args.model,
+        args.domain, args.n_cases, args.model, args.mode,
         args.n_consistency, args.seed, args.max_concurrency,
     )
     print(f"\nRun complete. Artifacts in {run_dir}", flush=True)

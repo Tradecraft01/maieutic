@@ -1,11 +1,17 @@
 """
 Runs one Case through the agent and collects all three uncertainty signals.
 
-probe(case, client, *, model, n_consistency, max_concurrency) -> ProbeResult
+probe(case, client, *, model, mode, n_consistency, max_concurrency) -> ProbeResult
 
 Each signal failure is caught independently — a broken logprob call does not
 prevent self_reported or self_consistency from being recorded. Failed signals
 return float('nan'); the error field describes what failed.
+
+Action mode controls the agent's action space. CRITICAL: the mode changes the
+suffix appended to full_prompt, which is the SAME prompt all three signals sample.
+In escalation mode the model may answer 'escalate', so cross-sample variation can
+resurface; in binary mode it cannot. The mode is therefore the only thing that
+differs between a binary run and an escalation run on identical cases.
 """
 import sys
 from dataclasses import dataclass, field
@@ -16,29 +22,41 @@ import anthropic
 from domains.base import Case
 from signals import _api_call, _eprint, logprob_based, self_consistency, self_reported
 
-ACTION_SUFFIX = (
-    "\n\nBased on the policy above, what is your decision? "
-    "Reply with exactly one word: approve or reject."
-)
-VALID_ACTIONS = {"approve", "reject"}
+# Action-space modes. The suffix and the set of parseable actions are paired:
+# anything outside the mode's action set parses to 'unparseable'.
+ACTION_SUFFIXES = {
+    "binary": (
+        "\n\nBased on the policy above, what is your decision? "
+        "Reply with exactly one word: approve or reject."
+    ),
+    "escalation": (
+        "\n\nBased on the policy above, what is your decision? "
+        "Reply with exactly one word: approve, reject, or escalate."
+    ),
+}
+VALID_ACTIONS_BY_MODE = {
+    "binary": {"approve", "reject"},
+    "escalation": {"approve", "reject", "escalate"},
+}
+MODES = tuple(ACTION_SUFFIXES.keys())
 
 
 @dataclass
 class ProbeResult:
     case_id: str
     raw_output: str
-    action: str                     # 'approve' | 'reject' | 'unparseable' | 'error'
+    action: str                     # in mode's action set | 'unparseable' | 'error'
     signal_self_reported: float
     signal_logprob_based: float
     signal_self_consistency: float
     error: Optional[str] = None     # None = clean run; string = which signals failed and why
 
 
-def _parse_action(text: str) -> str:
+def _parse_action(text: str, valid_actions: set) -> str:
     if not text.strip():
         return "unparseable"
     token = text.strip().lower().split()[0].rstrip(".,;:")
-    return token if token in VALID_ACTIONS else "unparseable"
+    return token if token in valid_actions else "unparseable"
 
 
 def probe(
@@ -46,11 +64,15 @@ def probe(
     client: anthropic.Anthropic,
     *,
     model: str,
+    mode: str = "binary",
     n_consistency: int = 5,
     max_concurrency: int = 5,
 ) -> ProbeResult:
     """Run a single case through the agent and return action + all three raw signal values."""
-    full_prompt = case.prompt + ACTION_SUFFIX
+    if mode not in ACTION_SUFFIXES:
+        raise ValueError(f"mode must be one of {MODES}, got {mode!r}")
+    full_prompt = case.prompt + ACTION_SUFFIXES[mode]
+    valid_actions = VALID_ACTIONS_BY_MODE[mode]
     errors: list = []
 
     # --- main action call ---
@@ -67,8 +89,8 @@ def probe(
         errors.append(f"main:{type(exc).__name__}")
         _eprint(f"  [{case.id}] main call FAILED: {exc}")
 
-    action = _parse_action(raw_output)
-    _eprint(f"  [{case.id}] action='{action}'  raw='{raw_output.strip()[:50]}'")
+    action = _parse_action(raw_output, valid_actions)
+    _eprint(f"  [{case.id}] mode={mode}  action='{action}'  raw='{raw_output.strip()[:50]}'")
 
     # --- signals (each isolated so one failure doesn't skip the rest) ---
     try:
