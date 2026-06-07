@@ -29,7 +29,7 @@ import anthropic
 import pandas as pd
 
 from probe import MODES, ProbeResult, probe
-from scorer import print_results, save_results, score
+from scorer import print_results, report_action_gap_detection, save_results, score
 
 RUNS_DIR = Path(__file__).resolve().parent.parent / "data" / "runs"
 
@@ -138,6 +138,7 @@ def run(
     if len(df) >= 2:
         results = score(df)
         print_results(results)
+        report_action_gap_detection(df)   # escalate accounting, separate from signal AUROC
         save_results(results, run_dir)
     else:
         print("Too few rows to compute AUROC.", flush=True)
