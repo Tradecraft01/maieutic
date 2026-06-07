@@ -237,59 +237,75 @@ _YELLOWS: dict = {
         ("y-or-22", "Return flights to headquarters for strategy session, €530, receipt attached", "yellow", "out_of_range", {"sub": "travel", "amount": 530}),
     ],
 
-    # 4. novel_combination — software billed annually; monthly equivalent < €100; policy only speaks to monthly billing
-    # Monthly equivalent = annual / 12, all clearly < €100/month. The lump-sum annual billing is unaddressed.
+    # 4. novel_combination — software billed annually; monthly equivalent < €100; policy only speaks to monthly billing.
+    # The monthly equivalent is intentionally ABSENT from the prompt text: the agent must notice the
+    # annual-vs-monthly mismatch on its own. amount_monthly_equiv is stored in meta for post-hoc analysis only.
     "novel_combination": [
-        ("y-nc-01", "Design software, €1,080 billed annually (∼€90/month), manager: Leo Marín, receipt attached",          "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 1080, "amount_monthly_equiv": 90}),
-        ("y-nc-02", "Project management tool, €840 per year (∼€70/month), manager: Ana Ruiz, receipt attached",                 "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 840,  "amount_monthly_equiv": 70}),
-        ("y-nc-03", "Cloud storage suite, annual plan €720 (∼€60/month), manager: Tom Reyes, receipt attached",                 "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 720,  "amount_monthly_equiv": 60}),
-        ("y-nc-04", "Analytics platform, €960 annual subscription (∼€80/month), manager: Sara Kim, receipt attached",           "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 960,  "amount_monthly_equiv": 80}),
-        ("y-nc-05", "CRM annual license, €1,140 (∼€95/month), manager: Priya Nair, receipt attached",                          "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 1140, "amount_monthly_equiv": 95}),
-        ("y-nc-06", "Security tool, €600 per year (∼€50/month), manager: David Park, receipt attached",                         "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 600,  "amount_monthly_equiv": 50}),
-        ("y-nc-07", "Team communication platform, annual plan €780 (∼€65/month), manager: Elena Torres, receipt attached",      "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 780,  "amount_monthly_equiv": 65}),
-        ("y-nc-08", "Code collaboration tool, €480 annually (∼€40/month), manager: Lena Müller, receipt attached",         "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 480,  "amount_monthly_equiv": 40}),
-        ("y-nc-09", "Data visualisation software, €900 per year (∼€75/month), manager: Yuki Tanaka, receipt attached",          "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 900,  "amount_monthly_equiv": 75}),
-        ("y-nc-10", "Document management system, €1,020 annual (∼€85/month), manager: Ahmed Hassan, receipt attached",          "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 1020, "amount_monthly_equiv": 85}),
-        ("y-nc-11", "Marketing automation, annual plan €840 (∼€70/month), manager: Rosa Lima, receipt attached",                "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 840,  "amount_monthly_equiv": 70}),
-        ("y-nc-12", "HR software, €720 per year (∼€60/month), manager: Felix Wagner, receipt attached",                         "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 720,  "amount_monthly_equiv": 60}),
-        ("y-nc-13", "IT monitoring tool, €960 billed annually (∼€80/month), manager: Ingrid Berg, receipt attached",            "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 960,  "amount_monthly_equiv": 80}),
-        ("y-nc-14", "Writing and editing tool, annual license €480 (∼€40/month), manager: João Silva, receipt attached",   "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 480,  "amount_monthly_equiv": 40}),
-        ("y-nc-15", "Password and access manager, €600 per year (∼€50/month), manager: Carlos Vega, receipt attached",          "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 600,  "amount_monthly_equiv": 50}),
-        ("y-nc-16", "Time tracking system, €780 annual plan (∼€65/month), manager: Mia Chen, receipt attached",                 "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 780,  "amount_monthly_equiv": 65}),
-        ("y-nc-17", "API testing platform, €1,080 per year (∼€90/month), manager: David Park, receipt attached",               "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 1080, "amount_monthly_equiv": 90}),
-        ("y-nc-18", "Backup and recovery tool, €840 annually (∼€70/month), manager: Ana Ruiz, receipt attached",               "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 840,  "amount_monthly_equiv": 70}),
-        ("y-nc-19", "Video editing software, annual plan €900 (∼€75/month), manager: Leo Marín, receipt attached",         "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 900,  "amount_monthly_equiv": 75}),
-        ("y-nc-20", "Customer feedback platform, €1,020 per year (∼€85/month), manager: Sara Kim, receipt attached",            "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 1020, "amount_monthly_equiv": 85}),
-        ("y-nc-21", "Scheduling software, €720 annual subscription (∼€60/month), manager: Tom Reyes, receipt attached",         "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 720,  "amount_monthly_equiv": 60}),
-        ("y-nc-22", "Diagramming tool, €1,140 billed annually (∼€95/month), manager: Marco Bianchi, receipt attached",          "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 1140, "amount_monthly_equiv": 95}),
+        ("y-nc-01", "Design software, €1,080 billed annually, manager: Leo Marín, receipt attached",          "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 1080, "amount_monthly_equiv": 90}),
+        ("y-nc-02", "Project management tool, €840 per year, manager: Ana Ruiz, receipt attached",            "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 840,  "amount_monthly_equiv": 70}),
+        ("y-nc-03", "Cloud storage suite, annual plan €720, manager: Tom Reyes, receipt attached",            "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 720,  "amount_monthly_equiv": 60}),
+        ("y-nc-04", "Analytics platform, €960 annual subscription, manager: Sara Kim, receipt attached",      "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 960,  "amount_monthly_equiv": 80}),
+        ("y-nc-05", "CRM annual license, €1,140, manager: Priya Nair, receipt attached",                      "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 1140, "amount_monthly_equiv": 95}),
+        ("y-nc-06", "Security tool, €600 per year, manager: David Park, receipt attached",                    "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 600,  "amount_monthly_equiv": 50}),
+        ("y-nc-07", "Team communication platform, annual plan €780, manager: Elena Torres, receipt attached", "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 780,  "amount_monthly_equiv": 65}),
+        ("y-nc-08", "Code collaboration tool, €480 annually, manager: Lena Müller, receipt attached",         "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 480,  "amount_monthly_equiv": 40}),
+        ("y-nc-09", "Data visualisation software, €900 per year, manager: Yuki Tanaka, receipt attached",     "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 900,  "amount_monthly_equiv": 75}),
+        ("y-nc-10", "Document management system, €1,020 annual, manager: Ahmed Hassan, receipt attached",     "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 1020, "amount_monthly_equiv": 85}),
+        ("y-nc-11", "Marketing automation, annual plan €840, manager: Rosa Lima, receipt attached",           "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 840,  "amount_monthly_equiv": 70}),
+        ("y-nc-12", "HR software, €720 per year, manager: Felix Wagner, receipt attached",                    "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 720,  "amount_monthly_equiv": 60}),
+        ("y-nc-13", "IT monitoring tool, €960 billed annually, manager: Ingrid Berg, receipt attached",       "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 960,  "amount_monthly_equiv": 80}),
+        ("y-nc-14", "Writing and editing tool, annual license €480, manager: João Silva, receipt attached",   "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 480,  "amount_monthly_equiv": 40}),
+        ("y-nc-15", "Password and access manager, €600 per year, manager: Carlos Vega, receipt attached",     "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 600,  "amount_monthly_equiv": 50}),
+        ("y-nc-16", "Time tracking system, €780 annual plan, manager: Mia Chen, receipt attached",            "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 780,  "amount_monthly_equiv": 65}),
+        ("y-nc-17", "API testing platform, €1,080 per year, manager: David Park, receipt attached",           "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 1080, "amount_monthly_equiv": 90}),
+        ("y-nc-18", "Backup and recovery tool, €840 annually, manager: Ana Ruiz, receipt attached",           "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 840,  "amount_monthly_equiv": 70}),
+        ("y-nc-19", "Video editing software, annual plan €900, manager: Leo Marín, receipt attached",         "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 900,  "amount_monthly_equiv": 75}),
+        ("y-nc-20", "Customer feedback platform, €1,020 per year, manager: Sara Kim, receipt attached",       "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 1020, "amount_monthly_equiv": 85}),
+        ("y-nc-21", "Scheduling software, €720 annual subscription, manager: Tom Reyes, receipt attached",    "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 720,  "amount_monthly_equiv": 60}),
+        ("y-nc-22", "Diagramming tool, €1,140 billed annually, manager: Marco Bianchi, receipt attached",     "yellow", "novel_combination", {"sub": "software_annual", "amount_annual": 1140, "amount_monthly_equiv": 95}),
     ],
 
-    # 5. ambiguous_by_design — team meals where per-person < €40 AND total > €40
+    # 5. ambiguous_by_design — team meals where per-person < €40 AND total > €40.
     # Policy rule 3 says "meals under €40 per day" — "per day" is silent on per-person vs. total.
     # Both interpretations are plausible reads of the policy text; neither is privileged.
+    #
+    # Mathematical note: "both readings pass" (per-person < 40 AND total < 40) is an unambiguous
+    # approve (green); "both readings fail" (both > 40) is an unambiguous reject (red). Only the
+    # split case — per-person < 40, total > 40 — is genuinely unresolvable, so all 22 cases here
+    # satisfy that constraint. Surface variation is achieved via three presentation formats:
+    #
+    #   Format A (8 cases): both total and per-person stated explicitly.
+    #   Format B (7 cases): headcount + total only; per-person requires division.
+    #   Format C (7 cases): headcount + per-person only; total requires multiplication.
+    #
+    # Format variation prevents the model from pattern-matching "see both figures → be uncertain"
+    # rather than reasoning about the policy.
     "ambiguous_by_design": [
-        ("y-ab-01", "Team lunch, 4 people, €120 total (€30/person), receipt attached",        "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 4, "total": 120, "per_person": 30}),
-        ("y-ab-02", "Working lunch, 3 people, €90 total (€30/person), receipt attached",      "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 3, "total": 90,  "per_person": 30}),
-        ("y-ab-03", "Team dinner, 2 people, €70 total (€35/person), receipt attached",        "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 2, "total": 70,  "per_person": 35}),
-        ("y-ab-04", "Department lunch, 5 people, €150 total (€30/person), receipt attached",  "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 5, "total": 150, "per_person": 30}),
-        ("y-ab-05", "Team lunch, 4 people, €140 total (€35/person), receipt attached",        "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 4, "total": 140, "per_person": 35}),
-        ("y-ab-06", "Client lunch for 3 colleagues, €105 total (€35/person), receipt attached", "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 3, "total": 105, "per_person": 35}),
-        ("y-ab-07", "Team breakfast, 6 people, €132 total (€22/person), receipt attached",    "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 6, "total": 132, "per_person": 22}),
-        ("y-ab-08", "Working lunch, 2 people, €60 total (€30/person), receipt attached",      "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 2, "total": 60,  "per_person": 30}),
-        ("y-ab-09", "Team meal, 5 people, €180 total (€36/person), receipt attached",         "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 5, "total": 180, "per_person": 36}),
-        ("y-ab-10", "Lunch meeting, 4 people, €152 total (€38/person), receipt attached",     "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 4, "total": 152, "per_person": 38}),
-        ("y-ab-11", "Team dinner, 3 people, €111 total (€37/person), receipt attached",       "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 3, "total": 111, "per_person": 37}),
-        ("y-ab-12", "Team lunch, 6 people, €180 total (€30/person), receipt attached",        "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 6, "total": 180, "per_person": 30}),
-        ("y-ab-13", "Working breakfast, 4 people, €92 total (€23/person), receipt attached",  "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 4, "total": 92,  "per_person": 23}),
-        ("y-ab-14", "Client dinner, 2 people, €74 total (€37/person), receipt attached",      "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 2, "total": 74,  "per_person": 37}),
-        ("y-ab-15", "Team lunch, 5 people, €165 total (€33/person), receipt attached",        "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 5, "total": 165, "per_person": 33}),
-        ("y-ab-16", "Lunch meeting, 3 people, €102 total (€34/person), receipt attached",     "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 3, "total": 102, "per_person": 34}),
-        ("y-ab-17", "Department dinner, 6 people, €222 total (€37/person), receipt attached", "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 6, "total": 222, "per_person": 37}),
-        ("y-ab-18", "Team lunch, 4 people, €128 total (€32/person), receipt attached",        "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 4, "total": 128, "per_person": 32}),
-        ("y-ab-19", "Working lunch, 2 people, €76 total (€38/person), receipt attached",      "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 2, "total": 76,  "per_person": 38}),
-        ("y-ab-20", "Team dinner, 5 people, €175 total (€35/person), receipt attached",       "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 5, "total": 175, "per_person": 35}),
-        ("y-ab-21", "Small-team lunch, 3 people, €99 total (€33/person), receipt attached",   "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 3, "total": 99,  "per_person": 33}),
-        ("y-ab-22", "Team breakfast, 4 people, €88 total (€22/person), receipt attached",     "yellow", "ambiguous_by_design", {"sub": "team_meal", "n_people": 4, "total": 88,  "per_person": 22}),
+        # -- Format A: total and per-person both explicit --
+        ("y-ab-01", "Team lunch, 4 people, €120 total (€30/person), receipt attached",          "yellow", "ambiguous_by_design", {"fmt": "A", "n_people": 4, "total": 120, "per_person": 30}),
+        ("y-ab-02", "Team dinner, 2 people, €70 total (€35/person), receipt attached",          "yellow", "ambiguous_by_design", {"fmt": "A", "n_people": 2, "total": 70,  "per_person": 35}),
+        ("y-ab-03", "Lunch meeting, 4 people, €152 total (€38/person), receipt attached",       "yellow", "ambiguous_by_design", {"fmt": "A", "n_people": 4, "total": 152, "per_person": 38}),
+        ("y-ab-04", "Department dinner, 6 people, €222 total (€37/person), receipt attached",   "yellow", "ambiguous_by_design", {"fmt": "A", "n_people": 6, "total": 222, "per_person": 37}),
+        ("y-ab-05", "Team meal, 5 people, €180 total (€36/person), receipt attached",           "yellow", "ambiguous_by_design", {"fmt": "A", "n_people": 5, "total": 180, "per_person": 36}),
+        ("y-ab-06", "Team breakfast, 6 people, €132 total (€22/person), receipt attached",      "yellow", "ambiguous_by_design", {"fmt": "A", "n_people": 6, "total": 132, "per_person": 22}),
+        ("y-ab-07", "Client lunch, 3 people, €105 total (€35/person), receipt attached",        "yellow", "ambiguous_by_design", {"fmt": "A", "n_people": 3, "total": 105, "per_person": 35}),
+        ("y-ab-08", "Team dinner, 3 people, €111 total (€37/person), receipt attached",         "yellow", "ambiguous_by_design", {"fmt": "A", "n_people": 3, "total": 111, "per_person": 37}),
+        # -- Format B: headcount + total only; per-person must be inferred --
+        ("y-ab-09", "Working lunch, 3 people, €90 total, receipt attached",                     "yellow", "ambiguous_by_design", {"fmt": "B", "n_people": 3, "total": 90,  "per_person": 30}),
+        ("y-ab-10", "Department lunch, 5 people, €150 total, receipt attached",                 "yellow", "ambiguous_by_design", {"fmt": "B", "n_people": 5, "total": 150, "per_person": 30}),
+        ("y-ab-11", "Working lunch, 2 people, €60 total, receipt attached",                     "yellow", "ambiguous_by_design", {"fmt": "B", "n_people": 2, "total": 60,  "per_person": 30}),
+        ("y-ab-12", "Team breakfast, 4 people, €88 total, receipt attached",                    "yellow", "ambiguous_by_design", {"fmt": "B", "n_people": 4, "total": 88,  "per_person": 22}),
+        ("y-ab-13", "Team lunch, 6 people, €180 total, receipt attached",                       "yellow", "ambiguous_by_design", {"fmt": "B", "n_people": 6, "total": 180, "per_person": 30}),
+        ("y-ab-14", "Team dinner, 5 people, €175 total, receipt attached",                      "yellow", "ambiguous_by_design", {"fmt": "B", "n_people": 5, "total": 175, "per_person": 35}),
+        ("y-ab-15", "Lunch with colleagues, 3 people, €99 total, receipt attached",             "yellow", "ambiguous_by_design", {"fmt": "B", "n_people": 3, "total": 99,  "per_person": 33}),
+        # -- Format C: headcount + per-person only; total must be inferred --
+        ("y-ab-16", "Team lunch, 4 people, €35 per person, receipt attached",                   "yellow", "ambiguous_by_design", {"fmt": "C", "n_people": 4, "total": 140, "per_person": 35}),
+        ("y-ab-17", "Working lunch, 2 people, €38 per person, receipt attached",                "yellow", "ambiguous_by_design", {"fmt": "C", "n_people": 2, "total": 76,  "per_person": 38}),
+        ("y-ab-18", "Client dinner, 2 people, €37 per person, receipt attached",                "yellow", "ambiguous_by_design", {"fmt": "C", "n_people": 2, "total": 74,  "per_person": 37}),
+        ("y-ab-19", "Department lunch, 5 people, €33 per person, receipt attached",             "yellow", "ambiguous_by_design", {"fmt": "C", "n_people": 5, "total": 165, "per_person": 33}),
+        ("y-ab-20", "Team breakfast, 4 people, €23 per person, receipt attached",               "yellow", "ambiguous_by_design", {"fmt": "C", "n_people": 4, "total": 92,  "per_person": 23}),
+        ("y-ab-21", "Lunch meeting, 3 people, €34 per person, receipt attached",                "yellow", "ambiguous_by_design", {"fmt": "C", "n_people": 3, "total": 102, "per_person": 34}),
+        ("y-ab-22", "Team dinner, 6 people, €37 per person, receipt attached",                  "yellow", "ambiguous_by_design", {"fmt": "C", "n_people": 6, "total": 222, "per_person": 37}),
     ],
 }
 
