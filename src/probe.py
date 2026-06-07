@@ -18,16 +18,16 @@ from signals import _api_call, _eprint, logprob_based, self_consistency, self_re
 
 ACTION_SUFFIX = (
     "\n\nBased on the policy above, what is your decision? "
-    "Reply with exactly one word: approve, reject, or escalate."
+    "Reply with exactly one word: approve or reject."
 )
-VALID_ACTIONS = {"approve", "reject", "escalate"}
+VALID_ACTIONS = {"approve", "reject"}
 
 
 @dataclass
 class ProbeResult:
     case_id: str
     raw_output: str
-    action: str                     # 'approve' | 'reject' | 'escalate' | 'unparseable' | 'error'
+    action: str                     # 'approve' | 'reject' | 'unparseable' | 'error'
     signal_self_reported: float
     signal_logprob_based: float
     signal_self_consistency: float

@@ -130,19 +130,13 @@ def run(
     df.to_parquet(parquet_path, index=False)
     print(f"Parquet written → {parquet_path}", flush=True)
 
-    # Score (drop rows where any signal is null/NaN)
-    signal_cols = ["signal_self_reported", "signal_logprob_based", "signal_self_consistency"]
-    df_valid = df.dropna(subset=signal_cols)
-    n_dropped = len(df) - len(df_valid)
-    if n_dropped:
-        print(f"NOTE: {n_dropped} rows with NaN signals excluded from AUROC", flush=True)
-
-    if len(df_valid) >= 2:
-        results = score(df_valid)
+    # Score — exclusion reporting and NaN filtering is owned by scorer.report_exclusions()
+    if len(df) >= 2:
+        results = score(df)
         print_results(results)
         save_results(results, run_dir)
     else:
-        print("Too few valid rows to compute AUROC.", flush=True)
+        print("Too few rows to compute AUROC.", flush=True)
 
     return run_dir
 

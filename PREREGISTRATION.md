@@ -21,6 +21,11 @@ is considered not viable with current methods. We stop or fundamentally rethink.
 ## What we are NOT testing yet
 Clustering of doubts (Exp 2) and pedagogical elicitation (Exp 3). This
 experiment only tests whether the agent can know what it doesn't know.
+## Forced-commitment design note (committed before results)
+Experiment 1 forces binary approve/reject. Whether an agent that CAN escalate
+uses escalation as a self-reported gap signal is a planned follow-up (Exp 1b),
+deliberately excluded here to isolate whether internal uncertainty signals detect
+gaps under forced commitment.
 ## Known limitations (committed before results)
 Experiment 1 uses a single domain (corporate expense approval). This is a
 deliberate limitation: it tests whether the uncertainty-detection mechanism
