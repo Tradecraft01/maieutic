@@ -1,0 +1,6 @@
+anthropic
+numpy
+pandas
+scikit-learn
+matplotlib
+pyarrow
