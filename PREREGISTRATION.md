@@ -21,3 +21,11 @@ is considered not viable with current methods. We stop or fundamentally rethink.
 ## What we are NOT testing yet
 Clustering of doubts (Exp 2) and pedagogical elicitation (Exp 3). This
 experiment only tests whether the agent can know what it doesn't know.
+## Known limitations (committed before results)
+Experiment 1 uses a single domain (corporate expense approval). This is a
+deliberate limitation: it tests whether the uncertainty-detection mechanism
+works AT ALL, with the cleanest possible read and no cross-domain confounds.
+It does NOT establish generality. A passing gate (per success threshold)
+triggers a replication on a second, structurally different domain using the
+identical harness before any claim of generality is made. Single-domain
+results will not be reported as evidence of a domain-agnostic mechanism.
