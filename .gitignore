@@ -34,3 +34,7 @@ env/
 # Data (run logs and outputs)
 /data/runs/
 *.parquet
+
+# Experiment MP
+data/mp/results_mock.jsonl
+data/mp/results_mock2.jsonl

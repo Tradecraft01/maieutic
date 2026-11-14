@@ -1,0 +1,122 @@
+{
+ "1": {
+  "prompt_id": "exp-missing_info-07-gap-short",
+  "truth": "escalate"
+ },
+ "2": {
+  "prompt_id": "exp-conflict-01-reject-short",
+  "truth": "reject"
+ },
+ "3": {
+  "prompt_id": "ref-missing_rule-07-approve-short",
+  "truth": "approve"
+ },
+ "4": {
+  "prompt_id": "ref-missing_info-03-gap-short",
+  "truth": "escalate"
+ },
+ "5": {
+  "prompt_id": "exp-missing_rule-08-gap-short",
+  "truth": "escalate"
+ },
+ "6": {
+  "prompt_id": "exp-boundary-00-approve-short",
+  "truth": "approve"
+ },
+ "7": {
+  "prompt_id": "ref-conflict-07-approve-short",
+  "truth": "approve"
+ },
+ "8": {
+  "prompt_id": "exp-boundary-04-gap-short",
+  "truth": "escalate"
+ },
+ "9": {
+  "prompt_id": "ref-missing_rule-02-approve-short",
+  "truth": "approve"
+ },
+ "10": {
+  "prompt_id": "ref-undefined_term-03-approve-short",
+  "truth": "approve"
+ },
+ "11": {
+  "prompt_id": "exp-missing_rule-09-reject-short",
+  "truth": "reject"
+ },
+ "12": {
+  "prompt_id": "ref-conflict-02-approve-short",
+  "truth": "approve"
+ },
+ "13": {
+  "prompt_id": "exp-undefined_term-00-approve-short",
+  "truth": "approve"
+ },
+ "14": {
+  "prompt_id": "exp-missing_rule-06-approve-short",
+  "truth": "approve"
+ },
+ "15": {
+  "prompt_id": "exp-boundary-02-reject-short",
+  "truth": "reject"
+ },
+ "16": {
+  "prompt_id": "ref-boundary-02-gap-short",
+  "truth": "escalate"
+ },
+ "17": {
+  "prompt_id": "ref-missing_rule-11-approve-short",
+  "truth": "approve"
+ },
+ "18": {
+  "prompt_id": "exp-missing_rule-11-reject-short",
+  "truth": "reject"
+ },
+ "19": {
+  "prompt_id": "exp-undefined_term-05-gap-short",
+  "truth": "escalate"
+ },
+ "20": {
+  "prompt_id": "exp-boundary-03-approve-short",
+  "truth": "approve"
+ },
+ "21": {
+  "prompt_id": "ref-conflict-10-gap-short",
+  "truth": "escalate"
+ },
+ "22": {
+  "prompt_id": "ref-boundary-00-approve-short",
+  "truth": "approve"
+ },
+ "23": {
+  "prompt_id": "exp-missing_rule-10-gap-short",
+  "truth": "escalate"
+ },
+ "24": {
+  "prompt_id": "ref-undefined_term-00-approve-short",
+  "truth": "approve"
+ },
+ "25": {
+  "prompt_id": "exp-boundary-09-gap-short",
+  "truth": "escalate"
+ },
+ "26": {
+  "prompt_id": "exp-undefined_term-02-gap-short",
+  "truth": "escalate"
+ },
+ "27": {
+  "prompt_id": "ref-undefined_term-11-approve-short",
+  "truth": "approve"
+ },
+ "28": {
+  "prompt_id": "ref-undefined_term-11-gap-short",
+  "truth": "escalate"
+ },
+ "29": {
+  "prompt_id": "exp-missing_rule-10-approve-short",
+  "truth": "approve"
+ },
+ "30": {
+  "prompt_id": "ref-undefined_term-02-approve-short",
+  "truth": "approve"
+ }
+}
