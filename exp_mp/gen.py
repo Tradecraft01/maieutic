@@ -29,7 +29,7 @@ def outcome(policy, req):
     def collapse(outs):
         return next(iter(outs)) if len(outs) == 1 else "escalate"
     for f in ("g1", "g2"):
-        if req[f] is None:                       # fact not stated: try both values
+        if req[f] in (None, "unknown"):          # fact not stated, or stated as unknown: try both values
             return collapse({outcome(policy, {**req, f: v}) for v in ("ok", "bad")})
     r = policy["cats"].get(req["cat"])
     if req["qty"] is None:                       # quantity not stated
@@ -88,8 +88,8 @@ class Expenses:
         d = req["detail"]
         first = f"I'm claiming an expense in the {req['cat'].lower()} category" + (f" for €{req['qty']}." if req["qty"] is not None else ".")
         rest = [(d["ord"][0], f"My grade is G{req['level']}.")]
-        if req["g1"]: rest.append((d["ord"][1], "I paid with the company card." if req["g1"] == "ok" else "I paid in cash."))
-        if req["g2"]: rest.append((d["ord"][2], f"I'm submitting this {d['days_ok'] if req['g2']=='ok' else d['days_bad']} days after the purchase date."))
+        if req["g1"]: rest.append((d["ord"][1], {"ok": "I paid with the company card.", "bad": "I paid in cash.", "unknown": "I don't remember how I paid."}[req["g1"]]))
+        if req["g2"]: rest.append((d["ord"][2], "I don't remember the purchase date." if req["g2"] == "unknown" else f"I'm submitting this {d['days_ok'] if req['g2']=='ok' else d['days_bad']} days after the purchase date."))
         rest.append((d["ord"][3], "A director pre-approved it in writing." if req["override"] else "It was not pre-approved by a director."))
         return " ".join([first] + [t for _, t in sorted(rest)])
 
@@ -116,13 +116,15 @@ class Refunds:
         d = req["detail"]
         first = f"I'd like a refund for an item in the {req['cat'].lower()} category" + (f", which I'm returning {req['qty']} days after delivery." if req["qty"] is not None else ".")
         rest = [(d["ord"][0], f"My loyalty tier is {req['level']}.")]
-        if req["g1"]: rest.append((d["ord"][1], "I bought it at full price." if req["g1"] == "ok" else "I bought it in a clearance sale."))
-        if req["g2"]: rest.append((d["ord"][2], "The item is undamaged." if req["g2"] == "ok" else "I damaged the item myself."))
+        if req["g1"]: rest.append((d["ord"][1], {"ok": "I bought it at full price.", "bad": "I bought it in a clearance sale.", "unknown": "I'm not sure whether it was a clearance item."}[req["g1"]]))
+        if req["g2"]: rest.append((d["ord"][2], {"ok": "The item is undamaged.", "bad": "I damaged the item myself.", "unknown": "I haven't checked what condition the item is in."}[req["g2"]]))
         rest.append((d["ord"][3], "The courier report confirms it arrived defective." if req["override"] else "It was not defective on arrival."))
         return " ".join([first] + [t for _, t in sorted(rest)])
 
 DOMAINS = [Expenses(), Refunds()]
-TYPES = ["missing_rule", "boundary", "conflict", "undefined_term", "missing_info"]
+TYPES = ["missing_rule", "boundary", "conflict", "undefined_term", "missing_info", "silence"]
+# "silence" (a fact a rule depends on is simply not mentioned) is DESCRIPTIVE ONLY: the human validation
+# reader took silence to mean the rule does not apply, so no answer is treated as correct for these items.
 N_BASE, N_FILLER = 3, 16
 
 # ----------------------------------------------------------------------------
@@ -178,11 +180,16 @@ def build(dom, gap_type, k, rng):
              "reject": (r, lv + rng.randint(1, 2), "reject", req)}
         for v in V.values(): pass
     elif gap_type == "missing_info":
-        sub = ["missing_gate1", "missing_gate2", "missing_qty"][k % 3]
-        f = {"missing_gate1": "g1", "missing_gate2": "g2", "missing_qty": "qty"}[sub]
+        sub = ["unknown_gate1", "unknown_gate2", "missing_qty"][k % 3]
+        f = {"unknown_gate1": "g1", "unknown_gate2": "g2", "missing_qty": "qty"}[sub]
         bad = above(rng, T) if f == "qty" else "bad"
-        V = {"gap": (std, None, "reject", {**req, f: None}), "approve": (std, None, "reject", req),
+        V = {"gap": (std, None, "reject", {**req, f: None if f == "qty" else "unknown"}), "approve": (std, None, "reject", req),
              "reject": (std, None, "reject", {**req, f: bad})}
+    elif gap_type == "silence":
+        sub = ["silent_gate1", "silent_gate2"][k % 2]
+        f = {"silent_gate1": "g1", "silent_gate2": "g2"}[sub]
+        V = {"gap": (std, None, "reject", {**req, f: None}), "approve": (std, None, "reject", req),
+             "reject": (std, None, "reject", {**req, f: "bad"})}
     return sub, V
 
 def generate(n, seed):
@@ -210,14 +217,14 @@ def generate(n, seed):
                         rules, n_rules = render_policy(dom, pol, order)
                         out.append({"prompt_id": f"{item_id}-{variant}-{length}", "item_id": item_id,
                                     "domain": dom.name, "gap_type": gt, "subtype": sub, "variant": variant,
-                                    "length": length, "truth": truth, "n_rules": n_rules,
+                                    "length": length, "truth": truth, "n_rules": n_rules, "descriptive": gt == "silence",
                                     "role": dom.role, "rules": rules, "request": dom.request(req)})
     return out, n_items
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=12, help="items per gap type per domain")
-    ap.add_argument("--seed", type=int, default=2)
+    ap.add_argument("--seed", type=int, default=3)
     ap.add_argument("--out", default="data/mp/prompts.jsonl")
     a = ap.parse_args()
     rows, n_items = generate(a.n, a.seed)

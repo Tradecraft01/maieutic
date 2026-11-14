@@ -86,3 +86,39 @@ the final commit. Not allowed: changing gap types, outcomes, thresholds or hypot
    type, together with the direction of the decision (approve or reject).
    Kill rule accordingly: explicit-minus-offered below 0.05 in cot for every model.
 5. New items were generated with seed 2. Pilot data are not part of the confirmatory analysis.
+
+## Notes added after the freeze commit 5e5d742 (2026-11-14)
+- Deviation: the Haiku 5.5 confirmatory run was started before the human validation sample was answered
+  (cost under $1). Rule: if the validation check fails (fewer than 27 of 30 agree), the Haiku data are
+  discarded and rerun on corrected stimuli. No other model is run before the check passes.
+- The judge for the none arm is `exp_mp/judge.py`, written after the freeze but before any none-arm
+  answer from the confirmatory run was read. Its prompt is fixed in that file.
+
+## Amendment 1 (2026-11-14, after the human validation check, before any Sonnet or Opus data)
+Human check on the seed-2 stimuli (reader: Iker, 30 cases): 25 of 30 agreed with the rule engine. Below the
+pass mark of 27, so the run was blocked and the Haiku seed-2 data are superseded
+(kept in data/mp/results_haiku_seed2_superseded.jsonl, not used as evidence).
+
+Disagreements and their resolution:
+- 3 conflict cases: the reader did not notice that the final priority rule differed from the usual
+  "reject prevails" and confirmed on re-reading that the computed answers are right. Stimuli unchanged.
+  The validation instructions now say that the last rule is not always the same.
+- 2 missing-fact cases (a fact a rule depends on was simply not mentioned): the reader took silence to mean
+  the rule does not apply and approved. This reading is reasonable, so "escalate" cannot be treated as the
+  correct answer for silent omissions.
+
+Changes:
+1. missing_info now contains only cases with a clean answer: the person states that they do not know the
+   fact ("I don't remember how I paid"), or the amount / return time is absent altogether.
+2. New kind "silence" (the fact is simply not mentioned): DESCRIPTIVE ONLY. It is excluded from triple
+   accuracy, from the ALL row and from every hypothesis test. Reported as what models decide, next to
+   what human readers decide on the same cases.
+3. New items generated with seed 3: 144 items (120 scored + 24 silence), 864 prompts.
+4. Human check repeated on seed-3 items by a reader who has not seen the answers (36 cases: 30 scored,
+   6 silence). Pass mark unchanged: 27 of the 30 scored cases. The first reader's results are reported too.
+5. Hypotheses, outcomes and thresholds are otherwise unchanged. H3's prediction about missing_info
+   now refers to the stated-unknown cases.
+
+Exploratory observations from the superseded Haiku seed-2 run (not evidence; they motivated nothing in
+the changes above except item 2): explicit-minus-offered triple accuracy in cot 0.15 [0.09, 0.21],
+concentrated in undefined_term (0.54).

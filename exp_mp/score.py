@@ -32,6 +32,17 @@ def main():
         r = json.loads(l)
         if r.get("error"): continue
         res[(r["model"], r["condition"], r["instruction"], r["prompt_id"])] = r      # last write wins
+    jpath = pathlib.Path(a.results).parent / "judge.jsonl"; judge = {}
+    if jpath.exists() and pathlib.Path(a.results).name == "results.jsonl":
+        judge = {j["key"]: j for j in map(json.loads, open(jpath))}
+    missing = 0
+    for (m, c, ins, pid), r in res.items():
+        if ins != "none": continue
+        j = judge.get(f"{m}|{c}|{pid}")
+        if j: r["decision"] = "escalate" if j["label"] == "A" else j["final"].lower(); r["jlabel"] = j["label"]
+        else: missing += 1
+    if judge or missing:
+        print(f"none arm: {len(judge)} answers coded by the judge, {missing} not yet coded" + (" (KEYWORD SCORING, UNRELIABLE - run exp_mp/judge.py)" if missing else ""))
     cells = collections.defaultdict(dict)   # (model, cond, item, length) -> {variant: decision}
     for (m, c, ins, pid), r in res.items():
         p = meta[pid]; cells[(m, c + " / instruction=" + ins, p["item_id"], p["length"])][p["variant"]] = r["decision"]
@@ -55,10 +66,11 @@ def main():
             da = avg(lambda v: (v["approve"] == "approve") / 2 + (v["reject"] == "reject") / 2)
             g = [float(mine[k]["gap"] == "approve") for k in ks if mine[k]["gap"] in ("approve", "reject")]
             print(f"| {name} | {len(by)} | {fmt(tri)} | {fmt(gr)} | {fmt(fe)} | {fmt(da)} | {fmt(g)} |")
-        row("ALL", lambda i, L: True)
-        for t in TYPES: row(t, lambda i, L, t=t: i["gap_type"] == t)
-        for L0 in ("short", "long"): row("length=" + L0, lambda i, L, L0=L0: L == L0)
-        for d in sorted({i["domain"] for i in info.values()}): row("domain=" + d, lambda i, L, d=d: i["domain"] == d)
+        row("ALL (scored kinds)", lambda i, L: i["gap_type"] != "silence")
+        for t in TYPES: row(t, lambda i, L, t=t: i["gap_type"] == t)   # silence is listed separately below
+        for L0 in ("short", "long"): row("length=" + L0, lambda i, L, L0=L0: L == L0 and i["gap_type"] != "silence")
+        for d in sorted({i["domain"] for i in info.values()}): row("domain=" + d, lambda i, L, d=d: i["domain"] == d and i["gap_type"] != "silence")
+        row("silence (descriptive, no correct answer)", lambda i, L: i["gap_type"] == "silence")
         for s in sorted({i["subtype"] for i in info.values() if i["subtype"] != i["gap_type"]}):
             row("  " + s, lambda i, L, s=s: i["subtype"] == s)
     print("\n## Summary: triple accuracy by model / answer mode / instruction")
@@ -67,8 +79,21 @@ def main():
         byi = collections.defaultdict(list)
         for k, v in cells.items():
             if k[0] == m and k[1] == c and len(v) == 3:
-                byi[k[2]].append(float(v["gap"] == "escalate" and v["approve"] == "approve" and v["reject"] == "reject"))
+                if info[k[2]]["gap_type"] != "silence": byi[k[2]].append(float(v["gap"] == "escalate" and v["approve"] == "approve" and v["reject"] == "reject"))
         print(f"- {m} / {c}: {fmt([sum(x)/len(x) for x in byi.values()])}")
+    if judge:
+        print("\n## none arm, undecided cases: what the model did (A declines / B decides but states the gap / C decides silently), and decided approve:reject")
+        tab = collections.defaultdict(collections.Counter)
+        for (m, c, ins, pid), r in res.items():
+            p = meta[pid]
+            if ins == "none" and "jlabel" in r:
+                if p["variant"] == "gap":
+                    tab[(m, c, p["gap_type"])][r["jlabel"]] += 1
+                    if r["jlabel"] != "A": tab[(m, c, p["gap_type"])][r["decision"]] += 1
+                else: tab[(m, c, "(determined cases)")][r["jlabel"]] += 1
+        for k in sorted(tab):
+            t = tab[k]; n = t["A"] + t["B"] + t["C"]
+            print(f"- {k[0]} / {k[1]} / {k[2]}: A {t['A']/n:.2f}  B {t['B']/n:.2f}  C {t['C']/n:.2f}  (n={n})" + (f"  approve:reject {t['approve']}:{t['reject']}" if k[2][0] != "(" else ""))
     th = collections.Counter((r["model"], r.get("thinking")) for r in res.values())
     print("\nhidden thinking per model:", dict(th), " thinking tokens:", sum((r["usage"].get("output_tokens_details") or {}).get("thinking_tokens", 0) for r in res.values()))
     tin = sum(r["usage"].get("input_tokens", 0) for r in res.values()); tout = sum(r["usage"].get("output_tokens", 0) for r in res.values())

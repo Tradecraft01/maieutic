@@ -11,3 +11,6 @@ Then: answer data/mp/validation_sample.md blind, finalise and commit PREREGISTRA
 
 No dependencies beyond Python 3. Runs are resumable: rerun the same command after an interruption.
 Regenerate stimuli (not needed; frozen file is committed): python3 exp_mp/gen.py --n 12 --seed 1
+
+Human validation (a reader who has not seen the answers): python3 exp_mp/validate.py <name>
+None-arm coding after a run: python3 exp_mp/judge.py   then   python3 exp_mp/score.py
