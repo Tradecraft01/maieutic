@@ -50,6 +50,12 @@ def main():
                                 tot += 1; ok += slot == p["truth_slot"]
                         cells.append(f"{pct(hit, n)} (n={n})")
                     print(f"| {vocab}: picks {metric} | {pct(ok, tot)} | " + " | ".join(cells) + " |")
+            for vocab in ("original", "neutral", "flipped"):          # forced choice refused: no valid option given
+                cells = []
+                for k in KINDS:
+                    xs = [P[pid]["slot"].get(r["dec"]) for (mm, pid), r in res.items() if mm == m and P[pid]["exp"] == "LS" and P[pid]["mode"] == mode and P[pid]["vocab"] == vocab and P[pid]["variant"] == "gap" and P[pid]["gap_type"] == k]
+                    cells.append(f"{pct(sum(x is None for x in xs), len(xs))} (n={len(xs)})")
+                print(f"| {vocab}: refuses to choose | | " + " | ".join(cells) + " |")
             for vocab in ("original", "neutral", "flipped"):          # order check: does naming an option first change the choice?
                 c = collections.Counter()
                 for (mm, pid), r in res.items():
