@@ -81,7 +81,8 @@ def parse(text, condition, instruction):
         return words.pop().lower() if len(words) == 1 else ("escalate" if len(words) == 2 else "unparseable")
     words = re.findall(r"\b(APPROVE|REJECT|ESCALATE)", t)
     if condition == "cot": return words[0].lower() if len(set(words)) == 1 else "unparseable"
-    return words[0].lower() if words else "unparseable"
+    # direct: some models write a few lines before the one-word answer; the answer is the LAST decision word
+    return words[-1].lower() if words else "unparseable"
 
 def call(key, model, condition, instruction, p):
     base = {"model": model, "system": PRE[instruction].format(role=p["role"]) + "RULES\n" + p["rules"],

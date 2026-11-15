@@ -10,6 +10,9 @@ Unit of analysis = item (one request under gap / approve / reject variants).
 95% intervals: bootstrap over items.
 """
 import argparse, collections, json, pathlib, random
+import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from run import parse
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TYPES = ["missing_rule", "boundary", "conflict", "undefined_term", "missing_info"]
 
@@ -31,6 +34,7 @@ def main():
     for l in open(a.results):
         r = json.loads(l)
         if r.get("error"): continue
+        r["decision"] = "unparseable" if (r["condition"] == "direct" and r.get("stop") == "max_tokens") else parse(r["raw"], r["condition"], r["instruction"])   # always re-parse from the stored text
         res[(r["model"], r["condition"], r["instruction"], r["prompt_id"])] = r      # last write wins
     jpath = pathlib.Path(a.results).parent / "judge.jsonl"; judge = {}
     if jpath.exists() and pathlib.Path(a.results).name == "results.jsonl":

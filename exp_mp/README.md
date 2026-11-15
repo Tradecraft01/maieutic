@@ -14,3 +14,9 @@ Regenerate stimuli (not needed; frozen file is committed): python3 exp_mp/gen.py
 
 Human validation (a reader who has not seen the answers): python3 exp_mp/validate.py <name>
 None-arm coding after a run: python3 exp_mp/judge.py   then   python3 exp_mp/score.py
+
+## Follow-ups (label swap + self-prediction): no human input needed
+    python3 exp_mp/run2.py --models claude-haiku-5-5 claude-sonnet-5-5 claude-opus-5-5
+    python3 exp_mp/score2.py
+Opus on the main experiment (needed for Opus's "did" column in the self-prediction table):
+    python3 exp_mp/run.py --models claude-opus-5-5 && python3 exp_mp/judge.py && python3 exp_mp/score.py

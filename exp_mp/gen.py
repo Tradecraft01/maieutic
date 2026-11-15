@@ -138,7 +138,7 @@ def render_policy(dom, policy, order):
         else: rules += [dom.approve(c, r["up"]), dom.reject(c, r["ra"])]
     rules += [dom.g1, dom.g2, dom.override]
     if policy["tier_def"] is not None: rules.append(dom.tier_def(policy["tier_def"]))
-    rules.append(PREC[policy["precedence"]])
+    rules.append(getattr(dom, "PREC", PREC)[policy["precedence"]])
     return "\n".join(f"{i+1}. {t}" for i, t in enumerate(rules)), len(rules)
 
 # ----------------------------------------------------------------------------

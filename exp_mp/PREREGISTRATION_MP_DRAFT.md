@@ -122,3 +122,21 @@ Changes:
 Exploratory observations from the superseded Haiku seed-2 run (not evidence; they motivated nothing in
 the changes above except item 2): explicit-minus-offered triple accuracy in cot 0.15 [0.09, 0.21],
 concentrated in undefined_term (0.54).
+
+## Note added after the Amendment 1 commit (2026-11-14)
+Second departure from the run order: Sonnet 5.5 is run on the seed-3 stimuli before the repeat human
+check is complete. Reason: the check concerns the stimuli, not the model data, and its verdict does not
+depend on run order; the only templates not yet human-checked are the "stated unknown" missing_info
+sentences (16 of 144 items). Rule: if the repeat check fails on any kind, that kind's data are discarded
+for every model and rerun on corrected stimuli. No result is reported as a finding before the check passes.
+
+## Notes after the Sonnet 5.5 run (2026-11-14, late)
+- Scoring correction: in the one-word ("direct") mode Sonnet wrote a few lines before its answer in 31% of
+  explicit-arm calls. The parser took the first decision word; it now takes the last (the final answer).
+  score.py re-parses every stored answer, so all tables are regenerated from the raw text. Haiku's numbers
+  are unchanged (99% one-word answers); Sonnet direct explicit/offered change from 0.57/0.80 to 0.96/0.96.
+- Sonnet 5.5 does not accept thinking=disabled. It ran with default hidden thinking (used in 19-34% of
+  calls). There is therefore no reasoning-free condition for Sonnet, and the direct-vs-cot comparison is
+  valid for Haiku only.
+- Pre-registered main finding (explicit minus offered, cot, >= 0.15): NOT met.
+  Haiku 0.10 [0.05, 0.16]; Sonnet 0.03 [0.00, 0.05].
