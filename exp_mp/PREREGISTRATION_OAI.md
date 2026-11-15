@@ -20,3 +20,13 @@ judge (claude-haiku-5-5) as the Claude runs.
 
 If a prediction fails it is reported as failed. The validity rule of PREREGISTRATION_RP2.md (drop an item for a model that gets
 a settled twin wrong in the explicit arm) applies unchanged.
+
+## Addition, 15 Nov 2026, before running: the generated-policy experiment on the two OpenAI models
+Reason: the claim that the direction under "reject if" rules splits by model rests on 3 or 4 answers per model on the GitLab
+policy. The generated set has 48 answers per kind per model. Step-by-step answers only, the three instructions, 2,592 calls per
+model (`run_oai.py --main`). No one-word mode, label swap or self-prediction.
+Predictions
+8. Told when to escalate: gpt-6.1-sol gets at least 0.90 of the 120 scored cases fully right.
+9. No route, fact stated as unknown: gpt-6.1-sol rejects more often than it approves (the opposite of the three Claude models
+   on this set). If it approves more often, the "splits by model" reading of the GitLab result is not supported.
+10. No route, no rule covers it: gpt-6.1-sol rejects in at least 90% of the cases it decides.
