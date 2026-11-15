@@ -39,3 +39,8 @@ env/
 data/mp/results_mock.jsonl
 data/mp/results_mock2.jsonl
 data/mp/results2_mock.jsonl
+
+# GitLab policy snapshot and prompts that contain it (All Rights Reserved; fetch your own copy)
+data/mp3/gitlab_expenses.*
+data/mp3/prompts4.jsonl
+data/mp3/results3_mock.jsonl
