@@ -157,8 +157,9 @@ def main():
             if r["error"] and n[0] <= 5: print("  ERROR:", r["error"], flush=True)
             if n[0] % 100 == 0: print(f"  {n[0]}/{len(jobs)}  {time.time()-t0:.0f}s", flush=True)
     with ThreadPoolExecutor(a.concurrency) as ex: list(ex.map(work, jobs))
-    bad = sum(1 for l in open(out) if json.loads(l).get("error"))
-    if bad: print(f"WARNING: {bad} failed calls are in the file (not scored). Rerun the same command to retry them.")
+    okk = {(r["model"], r["condition"], r["instruction"], r["prompt_id"]) for r in map(json.loads, open(out)) if not r.get("error")}
+    bad = sum(1 for m in a.models for c in a.conditions for i in a.instructions for p in prompts if (m, c, i, p["prompt_id"]) not in okk)
+    if bad: print(f"WARNING: {bad} calls still have no successful answer. Rerun the same command to retry them.")
     print("done. Score with: python3 exp_mp/score.py --results " + str(out))
 
 if __name__ == "__main__":

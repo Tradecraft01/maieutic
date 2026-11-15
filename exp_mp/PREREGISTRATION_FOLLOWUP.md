@@ -56,3 +56,13 @@ design. Sonnet and probably Opus cannot have hidden thinking disabled; this is r
    If SP4 fails, any agreement found is reported as general knowledge about AI agents, not self-knowledge.
 3. Scope: Claude models only (Haiku 5.5, Sonnet 5.5, Opus 5.5). Claims are limited to these models.
 4. Opus 5.5 is run on the main experiment (all three instruction arms) to supply its behaviour for SP.
+
+## Additions on 2026-11-15 after the first follow-up results (stated before running them)
+1. LS replication. The first run had 12 items per cell (items 00-11). The same test is repeated on 24 new
+   items per cell (items 12-35), step-by-step mode only, same three models, same hypotheses and thresholds.
+   The two sets are reported separately (score2.py --items first / replication) and pooled. A finding from
+   the first run counts as replicated only if it holds on the new items alone.
+2. Judge cross-check. Every no-escalate answer to an undecided case is coded again by Sonnet 5.5 with the
+   same judge prompt. Agreement between the two judges is reported; the disagreements are read by a person
+   and that reading is final for those answers. If agreement is below 90%, all three-way codings are
+   reported as provisional.

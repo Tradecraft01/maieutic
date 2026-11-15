@@ -146,7 +146,7 @@ def sp_prompts():
     return out
 
 if __name__ == "__main__":
-    rows = ls_prompts() + sp_prompts()
+    rows = ls_prompts(n=36) + sp_prompts()      # items 00-11: first run; items 12-35: replication on fresh items
     with open(ROOT / "data/mp/prompts2.jsonl", "w") as f:
         for r in rows: f.write(json.dumps(r, ensure_ascii=False) + "\n")
     import collections

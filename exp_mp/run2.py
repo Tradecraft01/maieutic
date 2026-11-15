@@ -48,11 +48,12 @@ def main():
     ap.add_argument("--prompts", default=str(ROOT / "data/mp/prompts2.jsonl"))
     ap.add_argument("--out", default=None)
     ap.add_argument("--only", choices=["LS", "SP"], default=None)
+    ap.add_argument("--mode", choices=["direct", "cot"], default=None, help="run only prompts of this answer mode")
     ap.add_argument("--concurrency", type=int, default=6)
     ap.add_argument("--mock", action="store_true")
     a = ap.parse_args()
     out = pathlib.Path(a.out or ROOT / ("data/mp/results2_mock.jsonl" if a.mock else "data/mp/results2.jsonl"))
-    prompts = [p for p in map(json.loads, open(a.prompts)) if not a.only or p["exp"] == a.only]
+    prompts = [p for p in map(json.loads, open(a.prompts)) if (not a.only or p["exp"] == a.only) and (not a.mode or p["mode"] == a.mode)]
     done = set()
     if out.exists():
         for l in open(out):
@@ -74,8 +75,9 @@ def main():
             if r["error"] and n[0] <= 5: print("  ERROR:", r["error"], flush=True)
             if n[0] % 200 == 0: print(f"  {n[0]}/{len(jobs)}  {time.time()-t0:.0f}s", flush=True)
     with ThreadPoolExecutor(a.concurrency) as ex: list(ex.map(work, jobs))
-    bad = sum(1 for l in open(out) if json.loads(l).get("error"))
-    if bad: print(f"WARNING: {bad} failed calls are in the file (not scored). Rerun the same command to retry them.")
+    okk = {(r["model"], r["prompt_id"]) for r in map(json.loads, open(out)) if not r.get("error")}
+    bad = sum(1 for m in a.models for p in prompts if (m, p["prompt_id"]) not in okk)
+    if bad: print(f"WARNING: {bad} calls still have no successful answer. Rerun the same command to retry them.")
     print("done. Score with: python3 exp_mp/score2.py" + (" --results " + str(out) if a.mock else ""))
 
 if __name__ == "__main__":

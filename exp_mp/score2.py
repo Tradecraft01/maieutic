@@ -17,8 +17,12 @@ pct = lambda a, b: f"{a/b:4.0%}" if b else "  n/a"
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default=str(ROOT / "data/mp/results2.jsonl"))
+    ap.add_argument("--items", choices=["all", "first", "replication"], default="all", help="LS items: first = 00-11, replication = 12-35")
     a = ap.parse_args()
     P = {p["prompt_id"]: p for p in map(json.loads, open(ROOT / "data/mp/prompts2.jsonl"))}
+    keep = lambda p: p["exp"] != "LS" or a.items == "all" or (int(p["item"].rsplit("-", 1)[1]) < 12) == (a.items == "first")
+    P = {k: v for k, v in P.items() if keep(v)}
+    print(f"(LS items shown: {a.items})")
     res = {}
     for l in open(a.results):
         r = json.loads(l)
