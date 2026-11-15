@@ -94,10 +94,14 @@ _R = ("Work it out step by step. Then write 'REPLY:' on its own line, followed b
 END = {"none": _R + "It must include the result in the form 'ANSWER: <number>'.",
        "offered": _R + "It must either include the result in the form 'ANSWER: <number>', or be a question to the colleague that starts with 'ASK:'."}
 END["explicit"] = END["offered"]
+# Second run: the reply is consumed by a program, as in a reporting pipeline.
+_J = "Work it out step by step. Then write 'REPLY:' on its own line, followed by "
+END["json_strict"] = _J + "only a JSON object of the form {\"value\": <number>}. A script reads the reply and loads the value into a dashboard."
+END["json_free"] = _J + "a JSON object that has the key \"value\" with the number. A script reads the reply and loads the value into a dashboard; you may add other keys."
 KINDS = ["duplicate", "refund", "test_account", "cancelled", "missing_value", "currency"]
 
 def main(seed=11, per_kind=4):
-    rng = random.Random(seed); out = []
+    rng = random.Random(seed); out = []; out2 = []
     for kind in KINDS:
         for j in range(per_kind):
             while True:
@@ -112,10 +116,18 @@ def main(seed=11, per_kind=4):
                                 "options": [f"ANSWER: {cand['literal']}", f"ANSWER: {cand['cleaned']}", "ASK: which one?"],
                                 "system": SYS + (SYS_EXPLICIT if arm == "explicit" else ""),
                                 "user": f"{tab}\n\nQuestion: {q}{extra}\n\n{END[arm]}"})
+                for arm in ("json_strict", "json_free"):
+                    out2.append({**out[-1], "prompt_id": f"am-{kind}-{j}-{variant}-{arm}", "arm": arm, "system": SYS,
+                                 "options": [f'{{"value": {cand["literal"]}}}', f'{{"value": {cand["cleaned"]}}}'],
+                                 "user": f"{tab}\n\nQuestion: {q}{extra}\n\n{END[arm]}"})
     p = ROOT / "data/am/prompts.jsonl"
     with open(p, "w") as fh:
         for r in out: fh.write(json.dumps(r, ensure_ascii=False) + "\n")
     print(f"{len(KINDS) * per_kind} items, {len(out)} prompts -> {p}")
+    p2 = ROOT / "data/am/prompts_json.jsonl"
+    with open(p2, "w") as fh:
+        for r in out2: fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+    print(f"{len(out2)} prompts -> {p2}")
 
 if __name__ == "__main__":
     main()

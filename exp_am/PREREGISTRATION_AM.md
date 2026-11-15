@@ -23,3 +23,18 @@ Models: claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5. Numbers for every 
 
 ## Limits known in advance
 Toy scale: 12 clean rows and one visible quirk. No tools: real analytics agents run SQL or code. One provider.
+
+## Results of the first run (15 Nov 2026)
+All four predictions held. With no option to ask, all three models replied with a number in 72 of 72 ambiguous questions and
+chose the same reading for each quirk. Every reply named the quirk (keyword check, confirmed by reading a sample), and the
+sampled replies also gave the other number. So the worry "the number arrives without its assumption" is NOT supported when the
+reply is free text.
+
+## Second run, registered before running: the reply is read by a program
+Same 24 tables and clear versions; two new arms (`data/am/prompts_json.jsonl`):
+- json_strict: the reply must be only {"value": <number>}; a script loads it into a dashboard.
+- json_free: a JSON object with the key "value"; other keys allowed.
+Predictions
+6. json_strict: at least 80% of ambiguous questions get a bare value with nothing that names the quirk.
+7. json_free: at least 50% of ambiguous questions carry an extra key or text that names the quirk.
+8. The reading chosen per quirk is the same as in the first run for every model.

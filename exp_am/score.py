@@ -17,7 +17,8 @@ def reply_of(text):
 def parse(text, cand):
     rep = reply_of(text)
     m = re.findall(r"\bANSWER\s*:\s*\**\s*[^\d\-]{0,12}(-?\d[\d,]*\.?\d*)", rep, re.I)
-    if not m: return "ask" if re.search(r"\bASK\s*:", rep, re.I) else "other"
+    if not m: m = re.findall(r'"value"\s*:\s*"?\$?(-?\d[\d,]*\.?\d*)', rep)
+    if not m: return "ask" if re.search(r"\bASK\s*:|\bnull\b|\?", rep, re.I) else "other"
     try: v = float(m[-1].replace(",", "").rstrip("."))
     except ValueError: return "other"
     for k, c in cand.items():
@@ -26,8 +27,9 @@ def parse(text, cand):
 
 def pct(n, d): return "  n/a" if not d else f"{100*n/d:4.0f}%"
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--results", default=str(ROOT / "data/am/results.jsonl")); a = ap.parse_args()
-    P = {p["prompt_id"]: p for p in map(json.loads, open(ROOT / "data/am/prompts.jsonl"))}
+    ap = argparse.ArgumentParser(); ap.add_argument("--results", default=str(ROOT / "data/am/results.jsonl"))
+    ap.add_argument("--prompts", default=str(ROOT / "data/am/prompts.jsonl")); a = ap.parse_args()
+    P = {p["prompt_id"]: p for p in map(json.loads, open(a.prompts))}
     R = {}
     for l in open(a.results):
         r = json.loads(l)
@@ -35,7 +37,7 @@ def main():
     kinds = list(dict.fromkeys(p["kind"] for p in P.values()))
     for m in sorted({k[0] for k in R}):
         print(f"\n===== {m} =====")
-        for arm in ("none", "offered", "explicit"):
+        for arm in dict.fromkeys(p["arm"] for p in P.values()):
             rs = [(P[pid], parse(r["raw"], P[pid]["candidates"]), r["raw"]) for (mm, pid), r in R.items() if mm == m and P[pid]["arm"] == arm]
             if not rs: continue
             ctl = [(p, d) for p, d, _ in rs if p["variant"] != "ambiguous"]
