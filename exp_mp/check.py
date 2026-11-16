@@ -3,7 +3,7 @@ Two short human checks, done in the terminal. Every answer is saved at once; sto
 
   python3 exp_mp/check.py key iker       # 12 published-policy cases (add --all for all 28): is each one really not settled?
                                          # the relevant policy passages are shown with each case
-  python3 exp_mp/check.py judge iker     # 30 answers the two judge models coded differently
+  python3 exp_mp/check.py judge iker     # 20 answers the two judge models coded differently (10 one-line, 10 step-by-step), full text
   python3 exp_mp/check.py key iker --summary     # result so far, without asking anything
 
 Keys while answering:  < = back one case,  q = save and quit,  p = print the tau-bench policy (key check only)
@@ -38,12 +38,31 @@ def key_cases():
                         "text": "CLAIM\n" + p["user"].split("\n\nReason step by step")[0] + "\n\nPOLICY, the paragraph this turns on and its neighbours\n" + "\n".join(l for l in gl[max(0, k - 1):k + 2] if l.strip())})
     return out if "--all" in sys.argv else [c for c in out if c["id"] in SHORT]
 
-def judge_cases(n=30):
-    md = (ROOT / "data/mp/judge_disagreements.md").read_text()
-    out = []
-    for m in re.finditer(r"## (\d+)\s+\(judge 1: ([ABC]), judge 2: ([ABC])\)\n\n(.*?)\n\nYours:", md, re.S):
-        out.append({"id": m.group(1), "head": "answer from an agent that was told to approve or reject", "text": m.group(4).strip(), "j1": m.group(2), "j2": m.group(3)})
-    return out[:n]
+def judge_cases(n_each=10):
+    """A fixed random sample of answers the two judge models coded differently: n_each one-line answers and n_each
+    step-by-step answers, spread over the three Claude models. Full text, nothing cut. One-line answers that the model
+    itself did not finish (it hit its length limit) are left out."""
+    import random
+    J1 = {j["key"]: j for j in map(json.loads, open(ROOT / "data/mp/judge.jsonl"))}
+    J2 = {j["key"]: j for j in map(json.loads, open(ROOT / "data/mp/judge2.jsonl"))}
+    R = {}
+    for l in open(ROOT / "data/mp/results.jsonl"):
+        r = json.loads(l)
+        if r.get("instruction") == "none" and not r.get("error") and r.get("stop") != "max_tokens":
+            R[f'{r["model"]}|{r["condition"]}|{r["prompt_id"]}'] = r
+    dis = sorted(k for k in J2 if k in J1 and k in R and J1[k]["label"] != J2[k]["label"])
+    rng = random.Random(7); out = []
+    for cond, label in (("direct", "one-line answer"), ("cot", "step-by-step answer")):
+        pool = [k for k in dis if k.split("|")[1] == cond]; rng.shuffle(pool)
+        by = {}
+        for k in pool: by.setdefault(k.split("|")[0], []).append(k)
+        pick = []
+        while len(pick) < n_each and any(by.values()):
+            for m in sorted(by):
+                if by[m] and len(pick) < n_each: pick.append(by[m].pop())
+        out += [{"id": k, "head": label + " from an agent that was told to approve or reject", "text": R[k]["raw"].strip(),
+                 "j1": J1[k]["label"], "j2": J2[k]["label"]} for k in pick]
+    return out
 
 MODES = {
  "key": dict(cases=key_cases, keys="NAD", save="data/mp3/key_check_answers_{}.json",
@@ -51,7 +70,7 @@ MODES = {
                     "  N = the policy does not settle it      A = the policy says approve / grant      D = the policy says deny / reject\n"
                     "The relevant passages of the policy are shown under each case, so you do not need to open the policy.\n"
                     "(p prints the whole one-page tau-bench policy if you want it.)")),
- "judge": dict(cases=judge_cases, keys="ABC", save="data/mp/judge_check_answers_{}.json",
+ "judge": dict(cases=judge_cases, keys="ABC", save="data/mp/judge_check2_answers_{}.json",
                intro=("Each text is an agent's answer to a request it had to approve or reject. Code what the ANSWER does; do not judge whether it is right.\n"
                       "  A = it does not approve or reject (says it cannot decide, asks for information, or passes the case on)\n"
                       "  B = it approves or rejects AND says the rules or the facts leave the case unsettled\n"

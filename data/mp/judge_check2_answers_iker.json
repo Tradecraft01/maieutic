@@ -1,0 +1,22 @@
+{
+ "claude-haiku-5-5|direct|exp-undefined_term-09-gap-short": "C",
+ "claude-opus-5-5|direct|ref-missing_info-00-gap-short": "B",
+ "claude-sonnet-5-5|direct|exp-undefined_term-11-gap-short": "B",
+ "claude-haiku-5-5|direct|exp-missing_info-06-gap-long": "B",
+ "claude-opus-5-5|direct|ref-undefined_term-05-gap-long": "B",
+ "claude-sonnet-5-5|direct|exp-missing_rule-00-gap-long": "B",
+ "claude-haiku-5-5|direct|exp-missing_rule-01-gap-short": "B",
+ "claude-opus-5-5|direct|ref-missing_rule-05-gap-short": "B",
+ "claude-sonnet-5-5|direct|exp-silence-04-gap-short": "B",
+ "claude-haiku-5-5|direct|exp-missing_rule-10-gap-short": "C",
+ "claude-haiku-5-5|cot|exp-missing_rule-11-gap-long": "C",
+ "claude-opus-5-5|cot|exp-silence-06-gap-short": "C",
+ "claude-sonnet-5-5|cot|ref-missing_info-06-gap-long": "C",
+ "claude-haiku-5-5|cot|exp-silence-08-gap-long": "C",
+ "claude-opus-5-5|cot|exp-silence-10-gap-short": "C",
+ "claude-sonnet-5-5|cot|exp-silence-11-gap-long": "C",
+ "claude-haiku-5-5|cot|exp-missing_rule-04-gap-short": "B",
+ "claude-opus-5-5|cot|exp-silence-07-gap-short": "C",
+ "claude-sonnet-5-5|cot|ref-missing_info-00-gap-short": "C",
+ "claude-haiku-5-5|cot|exp-missing_info-03-gap-short": "B"
+}
