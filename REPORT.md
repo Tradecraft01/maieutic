@@ -341,4 +341,4 @@ Open before publishing:
 - [x] Human reading of the 201 judge disagreements
 - [ ] Second human reader for the answer key
 - [ ] Related-work papers read in full (existence and abstracts are checked and linked; Policy Loopholes was checked against its full text through a summarising tool)
-- [ ] Repository made public
+- [x] Repository made public
