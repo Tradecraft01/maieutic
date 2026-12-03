@@ -3,7 +3,7 @@
 A small empirical study of what language-model agents do when the written rules they apply do not cover the case
 in front of them. Five models from two providers, three sets of policies, predictions written down before each run.
 
-The write-up is here: https://claude.ai/artifact/F5zuFaQWCw1VVx1dmYN3Y9
+The write-up: [ARTICLE.md](ARTICLE.md) (short article) and [REPORT.md](REPORT.md) (full report).
 
 The experiments were designed and coded with Claude (Anthropic's AI model) and run by Iker Pascual in November 2026.
 
@@ -84,3 +84,8 @@ The whole study cost roughly 150 to 180 US dollars in API calls at November 2026
 
 The tau-bench airline policy in `data/mp3/tau_airline_policy.md` comes from
 [sierra-research/tau-bench](https://github.com/sierra-research/tau-bench) (MIT licence).
+
+## Licence
+
+Code: MIT, see [LICENSE](LICENSE). Data and text (prompts, model answers, codings, the article and the report): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Third-party material keeps its own licence (see above).
